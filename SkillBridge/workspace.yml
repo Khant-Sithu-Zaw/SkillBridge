@@ -1,0 +1,12 @@
+opencollection: 1.0.0
+info:
+  name: "SkillBridge"
+  type: workspace
+
+collections:
+  - name: "SkillBridge API"
+    path: "collections/SkillBridge API"
+
+specs:
+
+docs: ''
