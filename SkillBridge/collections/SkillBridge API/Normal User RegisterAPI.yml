@@ -1,0 +1,26 @@
+info:
+  name: Normal User RegisterAPI
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/api/users/register
+  body:
+    type: json
+    data: |-
+      {
+        "fullName": "John Smith",
+        "email": "john@example.com",
+        "accountType": "USER",
+        "password": "Password123",
+        "confirmPassword": "Password123"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
