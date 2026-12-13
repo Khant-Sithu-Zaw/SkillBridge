@@ -1,7 +1,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-
+import useRegister  from '../hooks/useRegister'
 import AuthLayout from '../components/AuthLayout'
 import RegistrationProgress from '../components/RegistrationProgress'
 import AccountDetailsForm from '../components/AccountDetailsForm'
@@ -12,26 +12,29 @@ import type {
     AccountDetails,
     ProfessionalInfo,
 } from '../types/auth.types'
+import { useWatch } from 'react-hook-form'
 
 const initialAccount: AccountDetails = {
     fullName: '',
     email: '',
     password: '',
     confirmPassword: '',
-    accountType: 'USER',
+    accountType: 'NORMAL USER',
 }
 
 const initialProfessional: ProfessionalInfo = {
+    education: '',
     specializations: [],
     skills: '',
     bio: '',
-    experience: '',
+    experience: [],
     portfolioUrl: '',
+    githubUrl: '',
+    linkedinUrl: '',
 }
-
 function RegisterPage() {
     const [step, setStep] = useState(1)
-
+console.log("step", step)
     const [account, setAccount] =
         useState<AccountDetails>(initialAccount)
 
@@ -45,10 +48,10 @@ function RegisterPage() {
     const [error, setError] = useState('')
 
     const [submitted, setSubmitted] = useState(false)
-
-    const isFreelancer = account.accountType === 'FREELANCER'
+    const { control, errors } = useRegister()
+    const accountType = useWatch({ control, name: 'accountType' })
+    const isFreelancer = accountType === 'FREELANCER'
     const totalSteps = isFreelancer ? 3 : 1
-
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
         setError('')
@@ -65,7 +68,7 @@ function RegisterPage() {
                 return
             }
 
-            if (account.accountType === 'USER') {
+            if (accountType === 'NORMAL USER') {
                 setSubmitted(true)
                 return
             }
@@ -183,6 +186,8 @@ function RegisterPage() {
                         <AccountDetailsForm
                             data={account}
                             onChange={setAccount}
+                            control={control}
+                            errors={errors}
                         />
 
                         <label className="flex items-start gap-3 text-sm text-slate-400">

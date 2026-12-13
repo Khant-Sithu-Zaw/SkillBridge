@@ -8,23 +8,28 @@ import { twMerge } from "tailwind-merge";
 type InputProps = ComponentPropsWithoutRef<"input"> & {
   label?: string;
   error?: string;
+  variant?: "primary" | "secondary";
   showPassword?: boolean;
   setShowPassword?: Dispatch<SetStateAction<boolean>>;
 };
 
 const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label = "", showPassword, type, setShowPassword, error, className, ...props },
+  { label = "", showPassword, type, required, setShowPassword, error, variant = "primary", className, ...props },
   ref,
 ) {
   const name = label.toLowerCase();
   const isEmail = name.includes("email");
   const isPassword = name.includes("password");
-
+  const base = "w-full rounded-lg border border-slate-700 bg-[#111c32]  text-white outline-none focus:border-blue-500";
+  const variants = {
+    primary: "px-4 py-3 test-base",
+    secondary: "px-2 py-2 text-sm",
+  }
   return (
     <div>
       {label && (
-        <label className="block text-sm font-medium text-slate-700 mb-1">
-          {label}
+        <label className="inline-flex items-center justify-center gap-2 text-sm font-medium text-slate-300 mb-1">
+          {label} {required && <span className="text-red-400">*</span>}
         </label>
       )}
       <div className="relative">
@@ -39,8 +44,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           placeholder={label ? `Enter your ${label}` : undefined}
           type={isPassword && showPassword ? "text" : type}
           className={twMerge(
-            "w-full rounded-lg border border-slate-700 bg-[#111c32] px-4 py-3 text-white outline-none focus:border-blue-500",
-            (isEmail || isPassword) && "px-8",
+            base,variants[variant],
+            
+            (isEmail || isPassword) && variants[variant],
             error && "border-red-400",
             className,
           )}

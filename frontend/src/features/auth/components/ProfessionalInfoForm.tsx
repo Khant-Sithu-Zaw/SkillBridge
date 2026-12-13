@@ -1,141 +1,86 @@
+import { MdAdd, MdReduceCapacity } from 'react-icons/md'
+import Input from '../../../components/ui/Input'
+import type { ProfessionalInfo, Experience } from '../types/auth.types'
+import { BiMinus } from 'react-icons/bi'
 
-import type { AccountDetails } from '../types/auth.types'
-
-interface AccountDetailsFormProps {
-    data: AccountDetails
-    onChange: (data: AccountDetails) => void
+interface ProfessionalInfoFormProps {
+    data: ProfessionalInfo
+    onChange: (data: ProfessionalInfo) => void
 }
 
-function AccountDetailsForm({
-    data,
-    onChange,
-}: AccountDetailsFormProps) {
-    const updateField = (
-        field: keyof AccountDetails,
-        value: string,
-    ) => {
+function ProfessionalInfoForm({ data, onChange }: ProfessionalInfoFormProps) {
+    const updateField = <K extends keyof ProfessionalInfo,>(field: K, value: ProfessionalInfo[K]) => {
         onChange({ ...data, [field]: value })
+    }
+
+    const handleAddExperience = () => {
+        updateField('experience', [
+            ...data.experience,
+            { id: crypto.randomUUID(), company: '', position: '', startDate: '', endDate: '' },
+        ])
+    }
+
+    const updateExperience = (id: string, field: keyof Experience, value: string) => {
+        updateField('experience', data.experience.map((item) =>
+            item.id === id ? { ...item, [field]: value } : item
+        ))
+    }
+
+    const removeExperience = (id: string) => {
+        updateField('experience', data.experience.filter((item) => item.id !== id))
     }
 
     return (
         <div className="space-y-5">
-            <div>
-                <h3 className="text-lg font-semibold text-white">
-                    Create your account
-                </h3>
+            <h3 className="text-lg font-semibold text-white">Professional information</h3>
 
-                <p className="mt-1 text-sm text-slate-400">
-                    Enter your basic account information.
-                </p>
-            </div>
-
-            {/* Full name */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Full name
-                </label>
-
-                <input
-                    type="text"
-                    value={data.fullName}
-                    onChange={(e) => updateField('fullName', e.target.value)}
-                    placeholder="Enter your full name"
-                    autoComplete="name"
-                    required
-                    minLength={2}
-                    className="w-full rounded-lg border border-slate-700 bg-[#111c32] px-4 py-3 text-white outline-none focus:border-blue-500"
-                />
-            </div>
-
-            {/* Email */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Email address
-                </label>
-
-                <input
-                    type="email"
-                    value={data.email}
-                    onChange={(e) => updateField('email', e.target.value)}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    required
-                    className="w-full rounded-lg border border-slate-700 bg-[#111c32] px-4 py-3 text-white outline-none focus:border-blue-500"
-                />
-            </div>
-
-            {/* Account type */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Account type
-                </label>
-
-                <select
-                    value={data.accountType}
-                    onChange={(e) =>
-                        updateField('accountType', e.target.value)
-                    }
-                    className="w-full rounded-lg border border-slate-700 bg-[#111c32] px-4 py-3 text-white outline-none focus:border-blue-500"
-                >
-                    <option value="USER">Normal User</option>
-                    <option value="FREELANCER">Freelancer</option>
-                </select>
-
-                <p className="mt-2 text-xs text-slate-500">
-                    Freelancer accounts require professional verification.
-                </p>
-            </div>
-
-            {/* Password */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Password
-                </label>
-
-                <input
-                    type="password"
-                    value={data.password}
-                    onChange={(e) => updateField('password', e.target.value)}
-                    placeholder="Create a password"
-                    autoComplete="new-password"
-                    required
-                    minLength={8}
-                    className="w-full rounded-lg border border-slate-700 bg-[#111c32] px-4 py-3 text-white outline-none focus:border-blue-500"
+            <Input label="Education" required placeholder="Enter your education"
+               
                 />
 
-                <p className="mt-1 text-xs text-slate-500">
-                    Use at least 8 characters.
-                </p>
+            <Input label="Specializations" required placeholder="Enter your specializations "
+                value={data.specializations.join(',')}
+                onChange={(e) => updateField('specializations', e.target.value.split(','))} />
+
+            <div className="flex justify-between items-center border-b border-slate-700 pb-2">
+                <span className="text-base font-medium text-slate-300">Experience</span>
+                <button type="button" onClick={handleAddExperience} aria-label="Add experience"
+                    className="p-1 rounded-full bg-blue-500 text-white hover:bg-blue-600">
+                    <MdAdd className="text-lg" />
+                </button>
             </div>
 
-            {/* Confirm password */}
-            <div>
-                <label className="mb-2 block text-sm font-medium text-slate-300">
-                    Confirm password
-                </label>
+            {data.experience.map((item) => (
+                <div key={item.id} className="space-y-2">
+                   
+                    <div className="flex  items-baseline-last gap-3">
+                        <Input label="Company Name" variant="secondary" value={item.company}
+                            onChange={(e) => updateExperience(item.id, 'company', e.target.value)} />
+                        <Input label="Position" variant="secondary" value={item.position}
+                            onChange={(e) => updateExperience(item.id, 'position', e.target.value)} />
+                        <Input type="date" label="Start Date" variant="secondary" value={item.startDate}
+                            onChange={(e) => updateExperience(item.id, 'startDate', e.target.value)} />
+                        <Input type="date" label="End Date" variant="secondary" value={item.endDate}
+                            min={item.startDate}
+                            onChange={(e) => updateExperience(item.id, 'endDate', e.target.value)} />
+                       <button type="button"  onClick={() => removeExperience(item.id)} aria-label="Add experience"
+                    className="text-red-500 hover:text-red-600 ">
+                    <BiMinus className="text-lg font-semiold" />
+                </button>
+                      
+                        </div>
+                         
+                    
+                </div>
+            ))}
 
-                <input
-                    type="password"
-                    value={data.confirmPassword}
-                    onChange={(e) =>
-                        updateField('confirmPassword', e.target.value)
-                    }
-                    placeholder="Confirm your password"
-                    autoComplete="new-password"
-                    required
-                    minLength={8}
-                    className="w-full rounded-lg border border-slate-700 bg-[#111c32] px-4 py-3 text-white outline-none focus:border-blue-500"
-                />
+            <Input label="GitHub Link" type="url" variant="primary" 
+                 />
 
-                {data.confirmPassword &&
-                    data.password !== data.confirmPassword && (
-                        <p className="mt-2 text-xs text-red-400">
-                            Passwords do not match.
-                        </p>
-                    )}
-            </div>
+            <Input label="LinkedIn Link" type="url" variant="primary" 
+              />
         </div>
     )
 }
 
-export default AccountDetailsForm
+export default ProfessionalInfoForm
