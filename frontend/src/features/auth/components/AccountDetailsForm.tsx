@@ -58,6 +58,7 @@ function AccountDetailsForm({
                 autoComplete="email"
                 required
                 type="email"
+                
             />
 
             {/* Account type */}

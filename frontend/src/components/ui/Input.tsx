@@ -46,7 +46,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           className={twMerge(
             base,variants[variant],
             
-            (isEmail || isPassword) && variants[variant],
+            (isEmail || isPassword) && variants[variant] && "pl-10",
             error && "border-red-400",
             className,
           )}
